@@ -21,6 +21,7 @@ cp scripts/Info.plist "$contents/Info.plist"
 if [[ -n "${DATAFLOW_VERSION:-}" ]]; then
     plutil -replace CFBundleVersion -string "$DATAFLOW_VERSION" "$contents/Info.plist"
 fi
+install -m 644 LICENSE "$contents/Resources/DataFlow-LICENSE.txt"
 install -m 644 Resources/Paradev-LICENSE.txt Resources/DockOptics.metal.txt Resources/Bloub-LICENSE.txt Resources/WorldCities-LICENSE.txt Resources/Xiaohongshu-MCP-{LICENSE,NOTICES}.txt Resources/Chromium-NOTICES.txt "$contents/Resources/"
 install -m 644 Resources/{Xiaohongshu,Codex}.svg Resources/Account-Logos.txt LOBEHUB-LICENSE "$contents/Resources/"
 chmod 644 "$contents/Info.plist"

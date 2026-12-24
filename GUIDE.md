@@ -160,3 +160,7 @@ Codex 可以按问题展示地点、路线或范围。点小图展开，在地�
 - 原入口只跳转至 `dataflow://search`。还支持 `dataflow://settings` 和 `dataflow://planning`。链接仅切换页面，不执行搜索、起草或发送。
 
 [构建、测试和备份说明](DEVELOPMENT.md)
+
+## 许可证
+
+Rednote Dataflow 的原创代码采用 [GNU 通用公共许可证第 3 版](LICENSE)（`GPL-3.0-only`）。第三方组件、数据和图标遵循各自的许可，详见 [Resources](Resources/)。
