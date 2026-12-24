@@ -1,0 +1,11 @@
+WorldCities.json.gz
+
+Source: GeoNames geographical database, cities15000.zip
+https://www.geonames.org/
+https://download.geonames.org/export/dump/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+DataFlow filtered the list of place names and columns, generated alternative
+Chinese spellings and added region labels with Foundation. The script to
+rebuild this data is scripts/build-cities.py. GeoNames does not endorse DataFlow.

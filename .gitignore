@@ -1,0 +1,27 @@
+.venv/
+private/
+__pycache__/
+*.pyc
+.DS_Store
+
+.build/
+dist/
+.swiftpm/
+
+# Local QA contains screenshots of account-specific search results.
+.impeccable/review/
+
+# Local preferences, credential material, caches and QA drafts stay on this Mac.
+.impeccable/
+*.sqlite
+*.sqlite-*
+*.log
+.env
+auth.env
+cookies.json
+session.json
+codex-path
+backend-path
+xhs-mode
+plans.json
+nav.patch

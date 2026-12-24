@@ -1,0 +1,67 @@
+{
+  "name": "macOS 应用设计开发基准",
+  "version": "1.1.0",
+  "sourceProducts": ["Arcspot", "Stillroom", "DataFlow"],
+  "units": {"length": "pt", "time": "s", "color": "sRGB"},
+  "window": {
+    "chrome": [
+      {"width": 820, "height": 40, "sideInset": 20},
+      {"width": 1170, "height": 42, "sideInset": 32},
+      {"width": 1560, "height": 46, "sideInset": 48}
+    ],
+    "heightRounding": "nearestDisplayPixel",
+    "navigation": {"baseHeight": 50, "slot": 80, "inset": 8, "lensInset": 3},
+    "toolbar": {"minHitWidth": 36, "symbolBase": 19, "stripPaddingBase": 3, "gapBase": 2}
+  },
+  "motion": {
+    "selection": {"curve": "smooth", "duration": 0.18},
+    "navigation": {"curve": "spring", "response": 0.42, "dampingFraction": 0.88},
+    "toolOpen": {"curve": "smooth", "duration": 0.32},
+    "toolClose": {"curve": "smooth", "duration": 0.23},
+    "detailOpen": {"curve": [0.22, 0.76, 0.22, 1], "duration": 0.44},
+    "detailClose": {"curve": [0.32, 0.04, 0.24, 1], "duration": 0.34},
+    "reduceMotion": {"geometry": "instant", "opacity": 0.1}
+  },
+  "type": {
+    "family": "system",
+    "topic": {"size": 24, "weight": "medium"},
+    "compactTopic": {"size": 21, "weight": "medium"},
+    "section": {"size": 18, "weight": "medium"},
+    "item": {"size": 16, "weight": "medium"},
+    "mediaTitle": {"size": 15.5, "weight": "regular"},
+    "body": {"size": 15, "weight": "regular"},
+    "button": {"size": 15, "weight": "medium"},
+    "metadata": {"size": 13, "weight": "regular"}
+  },
+  "color": {
+    "background": {"navigation": "#0D0D0D", "session": "#121212", "content": "#151516", "reading": "#1B1C1E", "tools": "#232426"},
+    "foreground": {"primary": "#FFFFFF", "body": "#C5CBD4", "section": "#ADD6FF", "clock": "#D1C0F3", "travel": "#A6CDC4", "disclosure": "#B4B9C2", "sun": "#FFBC72"},
+    "whiteOpacity": {"quiet": 0.68, "divider": 0.14, "hover": 0.15, "pressed": 0.22, "citation": 0.1}
+  },
+  "profiles": {
+    "Arcspot": {
+      "protectedCore": "#000000",
+      "islandOpen": {"curve": "spring", "response": 0.42, "dampingFraction": 0.8},
+      "islandClose": {"curve": "spring", "response": 0.45, "dampingFraction": 1}
+    },
+    "Stillroom": {
+      "navigationCount": 4, "toolWidth": 190, "rowHeight": 32, "toolTransition": 0.3,
+      "proximity": {"distance": 18, "on": 0.7, "hold": 1.8, "off": 1.1}
+    },
+    "DataFlow": {
+      "minimumContent": [855,575],
+      "navigationCount": 3,
+      "workspace": {
+        "titlebar": "systemUnified",
+        "threshold": 1124, "rail": 48,
+        "defaultWidth": 220, "sidebarMin": 190, "sidebarMax": 312,
+        "minTab": 72, "maxTab": 160, "addSlot": 40,
+        "searchShape": "capsule"
+      },
+      "tools": {"secondaryWhiteOpacity": 0.88, "textSurfaceOpacity": 0.65, "pickerOpacity": 0.44, "increasedContrastOpacity": 0.84, "reduceTransparencyOpacity": 1},
+      "paneBlur": {"content": 32, "side": 38, "top": 27},
+      "toolBodyMaxSize": {"recent": [638,548], "layout": [342,106], "settings": [718,648], "more": [222,136]},
+      "journey": {"height": 46, "maxButtonWidth": 140, "gap": 10, "glyphFrame": 22, "top": 16, "bottom": 18, "reserved": 80}
+    }
+  }
+}

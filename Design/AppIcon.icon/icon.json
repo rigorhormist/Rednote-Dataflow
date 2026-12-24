@@ -1,0 +1,10 @@
+{
+  "fill":{"linear-gradient":["extended-srgb:0.27,0.28,0.31,1.00","extended-srgb:0.045,0.045,0.052,1.00"]},
+  "groups":[
+    {"name":"Flow","layers":[{"image-name":"Loop.svg","name":"Loop","glass":true}],
+     "shadow":{"kind":"neutral","opacity":0.43},"specular":true,"translucency":{"enabled":true,"value":0.38}},
+    {"name":"Stroke","layers":[{"image-name":"Stroke.svg","name":"Stroke","glass":true}],
+     "shadow":{"kind":"neutral","opacity":0.30},"specular":true,"translucency":{"enabled":true,"value":0.16}}
+  ],
+  "supported-platforms":{"squares":"shared"}
+}

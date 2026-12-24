@@ -1,0 +1,107 @@
+#include <metal_stdlib>
+using namespace metal;
+
+struct DockUniforms { float4 geometry, movement, outer, inner, surface, chrome, lens; };
+struct DockVertex { float4 position [[position]]; float2 uv; };
+vertex DockVertex dockVertex(uint id [[vertex_id]]) {
+    float2 p = float2((id << 1) & 2, id & 2);
+    return {float4(p * float2(2, -2) + float2(-1, 1), 0, 1), p};
+}
+float roundBox(float2 p, float2 halfSize, float radius) {
+    float2 q = abs(p) - (halfSize - radius);
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+}
+float2 normalOfBox(float2 p, float2 h, float r) {
+    return normalize(float2(roundBox(p+float2(.05,0),h,r)-roundBox(p-float2(.05,0),h,r),
+                            roundBox(p+float2(0,.05),h,r)-roundBox(p-float2(0,.05),h,r)) + 1e-7);
+}
+float2 rotatePoint(float2 p, float a) { return float2(cos(a)*p.x-sin(a)*p.y, sin(a)*p.x+cos(a)*p.y); }
+
+// Same repeating ramp and RGB-coordinate split as the independent optics
+// preview, transported to a rounded-rectangle SDF instead of a circular disc.
+constant float2 stops[8] = { float2(0,.02), float2(.20,.06), float2(.217,.96),
+    float2(.39,1), float2(.46,.92), float2(.477,.02), float2(.83,.01), float2(1,.02) };
+float ramp(float v, float rounding) {
+    float x=fract(v), result=0;
+    #pragma unroll
+    for(int i=0;i<7;i++) {
+        float2 a=stops[i], b=stops[i+1];
+        float t=clamp((x-a.x)/(b.x-a.x),0.0,1.0);
+        t=mix(t,t*t*(3-2*t),rounding);
+        result+=mix(a.y,b.y,t)*step(a.x,x)*(1-step(b.x,x));
+    }
+    return result;
+}
+float chromeCoordinate(float2 p,float progress,constant DockUniforms &u) {
+    // User's linked parameter sweep: depth 132→200%, scale 254→200%,
+    // angle −180→0°, offset 0→−100%, dispersion 33→15%.
+    float depth=mix(u.inner.z,2.0,progress);
+    p=rotatePoint(p,mix(-M_PI_F,0.0,progress))/mix(u.chrome.y,2.0,progress);
+    p.y/=u.chrome.z;
+    float loop=progress*2*M_PI_F;
+    float bend=sin(p.y*2.5+sin(loop)*.45)*.16+sin(p.y*3.7+p.x*2.1+cos(loop)*.3)*.07;
+    float2 eye=(p-float2(.39+.55*sin(loop)*.08,-.44))*float2(3.5,2.3);
+    float2 fold=(p-float2(-.50+.55*cos(loop)*.09,.38))*float2(2.6,2.1);
+    float wells=exp(-dot(eye,eye))*.64-exp(-dot(fold,fold))*.42;
+    return (p.x*.38+depth*(bend+wells))*u.chrome.w-progress+.55*sin(loop)*.08;
+}
+float3 metalColor(float2 p,float progress,constant DockUniforms &u) {
+    float x=chromeCoordinate(p,progress,u);
+    float split=mix(u.inner.w,.15,progress)*.28;
+    return float3(ramp(x+split,u.chrome.x),ramp(x,u.chrome.x),ramp(x-split,u.chrome.x));
+}
+float4 over(float4 front,float4 back) { return front + back*(1-front.a); }
+
+fragment float4 dockOptics(DockVertex in [[stage_in]],constant DockUniforms &u [[buffer(0)]]) {
+    float2 p=in.uv*u.geometry.xy;
+    float energy=u.geometry.w;
+    float2 q=p-u.geometry.xy*.5, halfSize=u.geometry.xy*.5-.75;
+    float outerRadius=u.geometry.y*.5-.75;
+    float d=roundBox(q,halfSize,outerRadius);
+    float aa=max(.45,fwidth(d));
+    float coverage=1-smoothstep(-aa,aa,d);
+    float inside=max(-d,0.0);
+    float2 normal=normalOfBox(q,halfSize,outerRadius);
+    // Width is a geometric quantity: highlights vary only in brightness.
+    // This avoids the variable-width rim rejected in the earlier prototype.
+    float rimWidth=1.2+u.outer.z*.32+u.surface.x*.6;
+    float rim=exp(-pow((inside-rimWidth*.4)/(rimWidth*.36),2.0));
+    float light=.88+.12*dot(normal,normalize(float2(-.45,-.8)));
+    float carrierAlpha=coverage*rim*(.10+.63*energy)*u.outer.x;
+    float4 color=float4(float3(.94,.97,1)*light*carrierAlpha,carrierAlpha);
+    // A broad secondary caustic appears only during the motion window.
+    float caustic=exp(-inside/(3.0+u.outer.z*1.8))*coverage*(.045*energy)*u.outer.y;
+    color=over(float4(float3(.9,.94,1)*caustic,caustic),color);
+
+    float stretch=u.movement.x;
+    float2 h=u.lens.xy*.5;
+    // Measure the optical edge in the undistorted native lens coordinates.
+    float2 inverseScale=float2(1/(1+stretch),1+stretch);
+    float2 local=rotatePoint(p-float2(u.geometry.z,u.geometry.y*.5),-u.movement.y)*inverseScale;
+    float radius=min(h.x,h.y);
+    float sd=roundBox(local,h,radius);
+    float lensAA=max(.45,fwidth(sd));
+    float mask=(1-smoothstep(-lensAA,lensAA,sd))*coverage;
+    float edge=max(-sd,0.0);
+    float width=1.45+u.inner.z*.34+u.surface.y*.6;
+    float section=edge/width;
+    float bevel=exp(-pow((section-.48)/.40,2.0));
+    float innerLine=exp(-pow((section-1.35)/.19,2.0));
+    float shoulder=(1-smoothstep(1.02,1.4,section));
+    float2 n=normalOfBox(local,h,radius);
+    // Seamless reversible sweep: a held drag must never clamp at its
+    // one-shot endpoint. The clock continues through release for continuity.
+    float progress=.5-.5*cos(u.movement.z*.45);
+    float3 chrome=metalColor(local/(u.lens.xy*.5)+n*(.28*shoulder*u.inner.y),progress,u);
+    float brightness=.91+.09*dot(n,normalize(float2(-.6,-.8)));
+    float3 edgeColor=mix(chrome*.78,float3(.96,.985,1)*brightness,bevel*.9);
+    float edgeAlpha=mask*shoulder*(.23+.65*energy)*u.inner.x;
+    color=over(float4(edgeColor*edgeAlpha,edgeAlpha),color);
+    float seamAlpha=innerLine*mask*(.05+energy*.11);
+    color=over(float4(float3(.04,.055,.07)*seamAlpha,seamAlpha),color);
+    // The chrome stays behind the symbols and vanishes at rest. The native
+    // live backdrop remains the body of the lens, never an opaque metal tile.
+    float bodyAlpha=mask*(1-shoulder)*energy*.13;
+    color=over(float4(chrome*bodyAlpha,bodyAlpha),color);
+    return color;
+}

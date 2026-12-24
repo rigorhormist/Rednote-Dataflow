@@ -1,0 +1,14 @@
+DataFlow displays these marks only to identify services in Account Management.
+The marks belong to their respective owners. Their use does not imply endorsement.
+
+Xiaohongshu
+Simple Icons, xiaohongshu.svg, CC0 1.0
+https://github.com/simple-icons/simple-icons/blob/develop/icons/xiaohongshu.svg
+https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md
+https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Codex
+Lobe Icons, codex.svg, monochrome, white fill
+https://github.com/lobehub/lobe-icons/blob/master/packages/static-svg/icons/codex.svg
+See LOBEHUB-LICENSE for the MIT license.
